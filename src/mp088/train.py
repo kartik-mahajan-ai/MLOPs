@@ -58,6 +58,7 @@ def main():
     out = ROOT / cfg["paths"]["model"]
     Path(out).parent.mkdir(exist_ok=True)
     joblib.dump(best_model, out)
+    joblib.dump(best_model, ROOT / "models" / "model_v1.joblib") # v1 kept in git for monitor.py
     print(f"best run {best_run} mae_val={best_mae:.3f} -> {name} v{version} @champion")
 
 

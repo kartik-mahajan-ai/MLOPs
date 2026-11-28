@@ -44,7 +44,8 @@ def main():
 
     train = sort_by_date(clean_train(load_csv("train", cfg), cfg))
     later = sort_by_date(prepare(load_csv("later", cfg), cfg))
-    v1 = mlflow.sklearn.load_model(f"models:/{name}/1")
+    v1 = joblib.load(ROOT / "models" / "model_v1.joblib") # registry artifacts are not in git
+
 
     # 1. drift per numeric column
     psi_scores = {c: round(psi(train[c], later[c], m["psi_bins"]), 4)
