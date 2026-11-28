@@ -60,11 +60,10 @@ monitoring:
     "Shed 3": 9.6848
 
   worst_served_group: "Shed 3"
-  check_rows: 90
+  
   mae_v1_on_check: 4.9718
   mae_v2_on_check: 4.4514
-  improvement: 0.1047
+ 
   decision: "promote"
-  v2_run_id: "f2c003e2c1cb4fa4ae8bcb81f2b0cd5a"
-  v2_version: 2
-  champion_version: 2
+  
+  
