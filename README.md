@@ -1,4 +1,3 @@
-
 # MP088 — Power Loom Output (Nagpur)
 
 **Group:** G262  **Problem:** MP088  **Faculty:** Yadit Kumar  **Batch:** 6
@@ -42,6 +41,7 @@ pytest -q                        # tests (no CSVs needed)
 | `src/mp088/cleaning.py` | fixes them (train.csv only) |
 | `src/mp088/model.py` | scikit-learn pipeline: impute + scale + one-hot, then regressor |
 | `src/mp088/train.py` | v1 training with MLflow tracking and registry |
+| `src/mp088/monitor.py` | drift (PSI), MAE per shed, v2 retrain, promotion rule, holdout predictions |
 | `app/main.py` | FastAPI: `POST /predict`, `GET /health`, JSON logs to stdout |
 | `k8s/` | Deployment `mp088-api` (3 replicas) and Service `mp088-svc` (80 -> 8000) |
 
@@ -57,5 +57,11 @@ pytest -q                        # tests (no CSVs needed)
 ```bash
 docker build -t mp088-api:1.0 .
 docker run -p 8000:8000 mp088-api:1.0
+
+# in another terminal: health check and one prediction
+curl http://localhost:8000/health
+curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"loom_age_yr": 20, "thread_count": 120, "power_cuts_min": 30, "weaver_exp_yr": 10, "humidity_pct": 60, "shift_hours": 9, "fabric": "cotton", "shed": "Shed 2"}'
+
+# Kubernetes (after building the image)
 kubectl apply -f k8s/
 ```

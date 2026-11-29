@@ -35,3 +35,23 @@ def test_missing_field_rejected():
     body = dict(GOOD)
     body.pop("shed")
     assert client.post("/predict", json=body).status_code == 422
+
+
+def test_prediction_writes_one_json_log_line():
+    import io, json
+    from app.main import handler
+    buf = io.StringIO()
+    old = handler.setStream(buf)       # send the log to a buffer we can read
+    try:
+        client.post("/predict", json=GOOD)
+    finally:
+        handler.setStream(old)
+    lines = buf.getvalue().strip().splitlines()
+    assert len(lines) == 1
+    entry = json.loads(lines[0])       # fails if the line is not valid JSON
+    assert entry["event"] == "prediction"
+    assert "prediction" in entry
+
+
+def test_unknown_fabric_still_predicts():
+    assert client.post("/predict", json={**GOOD, "fabric": "linen"}).status_code == 200

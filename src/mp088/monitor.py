@@ -26,6 +26,11 @@ def psi(expected, actual, bins=10, eps=1e-4):
     return float(np.sum((a - e) * np.log(a / e)))
 
 
+def should_promote(mae_v1, mae_v2, threshold=0.10):
+    """Client rule: promote v2 only if its MAE is at least 10% lower than v1's."""
+    return mae_v2 <= (1 - threshold) * mae_v1
+
+
 def mae_by_group(model, df, group):
     return {g: round(mae(model, part), 4) for g, part in df.groupby(group)}
 
@@ -78,7 +83,7 @@ def main():
     v2_version = mlflow.register_model(info.model_uri, name).version
 
     # 4. the client's rule: promote only if v2 is at least 10% better
-    promote = mae_v2 <= (1 - m["promote_if_better_by"]) * mae_v1
+    promote = should_promote(mae_v1, mae_v2, m["promote_if_better_by"])
     champion_version = v2_version if promote else "1"
     client.set_registered_model_alias(name, "champion", champion_version)
     champion = v2 if promote else v1
